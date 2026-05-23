@@ -37,6 +37,7 @@ import Wishlist from "@/pages/wishlist";
 import Profile from "@/pages/profile";
 import Notifications from "@/pages/notifications";
 import PaymentSuccess from "@/pages/payment-success";
+import PaymentFailed from "@/pages/payment-failed";
 import BookingSuccess from "@/pages/booking-success";
 
 // Admin Pages
@@ -149,6 +150,7 @@ function Router() {
             <Route path="/payment-success">
               <ProtectedRoute><PaymentSuccess /></ProtectedRoute>
             </Route>
+            <Route path="/payment-failed" component={PaymentFailed} />
             <Route path="/booking-success">
               <ProtectedRoute><BookingSuccess /></ProtectedRoute>
             </Route>
