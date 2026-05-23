@@ -1,22 +1,47 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Gorilla Guardians Village - Rwanda Community Tourism Platform
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: products
+    description: Product marketplace operations
+  - name: experiences
+    description: Tourism experiences operations
+  - name: bookings
+    description: Booking system operations
+  - name: orders
+    description: E-commerce order operations
+  - name: cart
+    description: Shopping cart operations
+  - name: wishlist
+    description: Wishlist operations
+  - name: artisans
+    description: Artisan profiles
+  - name: events
+    description: Community events
+  - name: reviews
+    description: Product and experience reviews
+  - name: notifications
+    description: User notifications
+  - name: admin
+    description: Admin dashboard operations
+  - name: deliveries
+    description: Delivery tracking
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +49,1001 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── AUTH ────────────────────────────────────────────────
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: User registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout user
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                required: [message]
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+
+  # ─── PRODUCTS ────────────────────────────────────────────
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: List all products
+      parameters:
+        - in: query
+          name: category
+          schema:
+            type: string
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: featured
+          schema:
+            type: string
+        - in: query
+          name: minPrice
+          schema:
+            type: string
+        - in: query
+          name: maxPrice
+          schema:
+            type: string
+        - in: query
+          name: page
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+    post:
+      operationId: createProduct
+      tags: [products]
+      summary: Create a product (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductInput"
+      responses:
+        "201":
+          description: Product created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /products/featured:
+    get:
+      operationId: listFeaturedProducts
+      tags: [products]
+      summary: Get featured products
+      responses:
+        "200":
+          description: Featured products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /products/categories:
+    get:
+      operationId: listProductCategories
+      tags: [products]
+      summary: Get product categories
+      responses:
+        "200":
+          description: Categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      summary: Get a product by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateProduct
+      tags: [products]
+      summary: Update product (admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductUpdate"
+      responses:
+        "200":
+          description: Updated product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    delete:
+      operationId: deleteProduct
+      tags: [products]
+      summary: Delete product (admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /products/{id}/related:
+    get:
+      operationId: getRelatedProducts
+      tags: [products]
+      summary: Get related products
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Related products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  # ─── EXPERIENCES ─────────────────────────────────────────
+  /experiences:
+    get:
+      operationId: listExperiences
+      tags: [experiences]
+      summary: List all experiences
+      parameters:
+        - in: query
+          name: category
+          schema:
+            type: string
+        - in: query
+          name: search
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of experiences
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Experience"
+    post:
+      operationId: createExperience
+      tags: [experiences]
+      summary: Create experience (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExperienceInput"
+      responses:
+        "201":
+          description: Experience created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Experience"
+
+  /experiences/{id}:
+    get:
+      operationId: getExperience
+      tags: [experiences]
+      summary: Get experience by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Experience
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Experience"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateExperience
+      tags: [experiences]
+      summary: Update experience (admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExperienceUpdate"
+      responses:
+        "200":
+          description: Updated experience
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Experience"
+    delete:
+      operationId: deleteExperience
+      tags: [experiences]
+      summary: Delete experience (admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── BOOKINGS ────────────────────────────────────────────
+  /bookings:
+    get:
+      operationId: listBookings
+      tags: [bookings]
+      summary: List bookings (user's own or all for admin)
+      responses:
+        "200":
+          description: List of bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+    post:
+      operationId: createBooking
+      tags: [bookings]
+      summary: Create a booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingInput"
+      responses:
+        "201":
+          description: Booking created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /bookings/{id}:
+    get:
+      operationId: getBooking
+      tags: [bookings]
+      summary: Get booking by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+    patch:
+      operationId: updateBooking
+      tags: [bookings]
+      summary: Update booking status
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BookingUpdate"
+      responses:
+        "200":
+          description: Updated booking
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+    delete:
+      operationId: cancelBooking
+      tags: [bookings]
+      summary: Cancel a booking
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Cancelled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  # ─── CART ────────────────────────────────────────────────
+  /cart:
+    get:
+      operationId: getCart
+      tags: [cart]
+      summary: Get cart contents
+      responses:
+        "200":
+          description: Cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+    delete:
+      operationId: clearCart
+      tags: [cart]
+      summary: Clear the cart
+      responses:
+        "200":
+          description: Cart cleared
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+
+  /cart/items:
+    post:
+      operationId: addCartItem
+      tags: [cart]
+      summary: Add item to cart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CartItemInput"
+      responses:
+        "201":
+          description: Item added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+
+  /cart/items/{itemId}:
+    patch:
+      operationId: updateCartItem
+      tags: [cart]
+      summary: Update cart item quantity
+      parameters:
+        - in: path
+          name: itemId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CartItemUpdate"
+      responses:
+        "200":
+          description: Cart updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+    delete:
+      operationId: removeCartItem
+      tags: [cart]
+      summary: Remove item from cart
+      parameters:
+        - in: path
+          name: itemId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Item removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+
+  # ─── ORDERS ──────────────────────────────────────────────
+  /orders:
+    get:
+      operationId: listOrders
+      tags: [orders]
+      summary: List orders (user's or all for admin)
+      responses:
+        "200":
+          description: Orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+    post:
+      operationId: createOrder
+      tags: [orders]
+      summary: Create order (checkout)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderInput"
+      responses:
+        "201":
+          description: Order created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      summary: Get order by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+    patch:
+      operationId: updateOrderStatus
+      tags: [orders]
+      summary: Update order status (admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderStatusUpdate"
+      responses:
+        "200":
+          description: Updated order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  # ─── WISHLIST ────────────────────────────────────────────
+  /wishlist:
+    get:
+      operationId: getWishlist
+      tags: [wishlist]
+      summary: Get user's wishlist
+      responses:
+        "200":
+          description: Wishlist items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WishlistItem"
+    post:
+      operationId: addToWishlist
+      tags: [wishlist]
+      summary: Add product to wishlist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WishlistInput"
+      responses:
+        "201":
+          description: Added to wishlist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WishlistItem"
+
+  /wishlist/{productId}:
+    delete:
+      operationId: removeFromWishlist
+      tags: [wishlist]
+      summary: Remove from wishlist
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Removed
+
+  # ─── ARTISANS ────────────────────────────────────────────
+  /artisans:
+    get:
+      operationId: listArtisans
+      tags: [artisans]
+      summary: List all artisans
+      responses:
+        "200":
+          description: Artisans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Artisan"
+    post:
+      operationId: createArtisan
+      tags: [artisans]
+      summary: Create artisan profile (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ArtisanInput"
+      responses:
+        "201":
+          description: Artisan created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Artisan"
+
+  /artisans/{id}:
+    get:
+      operationId: getArtisan
+      tags: [artisans]
+      summary: Get artisan by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Artisan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Artisan"
+
+  # ─── EVENTS ──────────────────────────────────────────────
+  /events:
+    get:
+      operationId: listEvents
+      tags: [events]
+      summary: List community events
+      responses:
+        "200":
+          description: Events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Event"
+    post:
+      operationId: createEvent
+      tags: [events]
+      summary: Create event (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventInput"
+      responses:
+        "201":
+          description: Event created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+
+  /events/{id}:
+    get:
+      operationId: getEvent
+      tags: [events]
+      summary: Get event by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Event
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+    patch:
+      operationId: updateEvent
+      tags: [events]
+      summary: Update event (admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventUpdate"
+      responses:
+        "200":
+          description: Updated event
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+    delete:
+      operationId: deleteEvent
+      tags: [events]
+      summary: Delete event (admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── REVIEWS ─────────────────────────────────────────────
+  /reviews:
+    get:
+      operationId: listReviews
+      tags: [reviews]
+      summary: List reviews
+      parameters:
+        - in: query
+          name: productId
+          schema:
+            type: string
+        - in: query
+          name: experienceId
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+    post:
+      operationId: createReview
+      tags: [reviews]
+      summary: Create a review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewInput"
+      responses:
+        "201":
+          description: Review created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  # ─── NOTIFICATIONS ───────────────────────────────────────
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: Get user notifications
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
+  /notifications/{id}/read:
+    patch:
+      operationId: markNotificationRead
+      tags: [notifications]
+      summary: Mark notification as read
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationReadInput"
+      responses:
+        "200":
+          description: Notification marked as read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+
+  /notifications/read-all:
+    patch:
+      operationId: markAllNotificationsRead
+      tags: [notifications]
+      summary: Mark all notifications as read
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MarkAllReadInput"
+      responses:
+        "200":
+          description: All marked as read
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                required: [count]
+
+  # ─── DELIVERIES ──────────────────────────────────────────
+  /deliveries/{orderId}:
+    get:
+      operationId: getDelivery
+      tags: [deliveries]
+      summary: Get delivery status for an order
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Delivery status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Delivery"
+
+  /deliveries/{orderId}/status:
+    patch:
+      operationId: updateDeliveryStatus
+      tags: [deliveries]
+      summary: Update delivery status (admin)
+      parameters:
+        - in: path
+          name: orderId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeliveryStatusInput"
+      responses:
+        "200":
+          description: Delivery updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Delivery"
+
+  # ─── ADMIN ───────────────────────────────────────────────
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Get admin dashboard stats
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /admin/revenue:
+    get:
+      operationId: getRevenueChart
+      tags: [admin]
+      summary: Get revenue chart data
+      responses:
+        "200":
+          description: Revenue data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RevenueDataPoint"
+
+  /admin/users:
+    get:
+      operationId: listUsers
+      tags: [admin]
+      summary: List all users (admin)
+      responses:
+        "200":
+          description: Users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
+  # ─── CONSERVATION STATS ──────────────────────────────────
+  /stats/conservation:
+    get:
+      operationId: getConservationStats
+      tags: [stats]
+      summary: Live conservation impact counters
+      responses:
+        "200":
+          description: Conservation impact stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConservationStats"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +1051,787 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    # ─── Auth schemas ──────────────────────────────────────
+    RegisterInput:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    User:
+      type: object
+      required: [id, name, email, role, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        avatar:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [user, token]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+
+    # ─── Product schemas ───────────────────────────────────
+    Product:
+      type: object
+      required: [id, name, description, price, category, stock, images, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        category:
+          type: string
+        stock:
+          type: integer
+        images:
+          type: array
+          items:
+            type: string
+        featured:
+          type: boolean
+        artisanId:
+          type: ["integer", "null"]
+        artisanName:
+          type: ["string", "null"]
+        rating:
+          type: ["number", "null"]
+        reviewCount:
+          type: ["integer", "null"]
+        discountPercent:
+          type: ["integer", "null"]
+        tags:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+
+    ProductInput:
+      type: object
+      required: [name, description, price, category, stock]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        category:
+          type: string
+        stock:
+          type: integer
+        images:
+          type: array
+          items:
+            type: string
+        featured:
+          type: boolean
+        artisanId:
+          type: ["integer", "null"]
+        discountPercent:
+          type: ["integer", "null"]
+        tags:
+          type: array
+          items:
+            type: string
+
+    ProductUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        category:
+          type: string
+        stock:
+          type: integer
+        images:
+          type: array
+          items:
+            type: string
+        featured:
+          type: boolean
+        discountPercent:
+          type: ["integer", "null"]
+
+    Category:
+      type: object
+      required: [name, count]
+      properties:
+        name:
+          type: string
+        count:
+          type: integer
+        image:
+          type: ["string", "null"]
+
+    # ─── Experience schemas ────────────────────────────────
+    Experience:
+      type: object
+      required: [id, title, description, price, duration, category, images, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        duration:
+          type: string
+        category:
+          type: string
+        images:
+          type: array
+          items:
+            type: string
+        maxGuests:
+          type: ["integer", "null"]
+        location:
+          type: ["string", "null"]
+        guideInfo:
+          type: ["string", "null"]
+        included:
+          type: array
+          items:
+            type: string
+        available:
+          type: boolean
+        rating:
+          type: ["number", "null"]
+        reviewCount:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    ExperienceInput:
+      type: object
+      required: [title, description, price, duration, category]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        duration:
+          type: string
+        category:
+          type: string
+        images:
+          type: array
+          items:
+            type: string
+        maxGuests:
+          type: ["integer", "null"]
+        location:
+          type: ["string", "null"]
+        guideInfo:
+          type: ["string", "null"]
+        included:
+          type: array
+          items:
+            type: string
+        available:
+          type: boolean
+
+    ExperienceUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        duration:
+          type: string
+        category:
+          type: string
+        images:
+          type: array
+          items:
+            type: string
+        maxGuests:
+          type: ["integer", "null"]
+        location:
+          type: ["string", "null"]
+        guideInfo:
+          type: ["string", "null"]
+        included:
+          type: array
+          items:
+            type: string
+        available:
+          type: boolean
+
+    # ─── Booking schemas ───────────────────────────────────
+    Booking:
+      type: object
+      required: [id, userId, experienceId, date, guests, totalPrice, status, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        userName:
+          type: ["string", "null"]
+        experienceId:
+          type: integer
+        experienceTitle:
+          type: ["string", "null"]
+        experienceImage:
+          type: ["string", "null"]
+        date:
+          type: string
+        guests:
+          type: integer
+        totalPrice:
+          type: number
+        status:
+          type: string
+        notes:
+          type: ["string", "null"]
+        paymentStatus:
+          type: string
+        confirmationCode:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    BookingInput:
+      type: object
+      required: [experienceId, date, guests]
+      properties:
+        experienceId:
+          type: integer
+        date:
+          type: string
+        guests:
+          type: integer
+        notes:
+          type: ["string", "null"]
+        paymentMethod:
+          type: ["string", "null"]
+
+    BookingUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+        paymentStatus:
+          type: string
+        notes:
+          type: ["string", "null"]
+
+    # ─── Cart schemas ──────────────────────────────────────
+    CartItem:
+      type: object
+      required: [id, productId, productName, productImage, price, quantity]
+      properties:
+        id:
+          type: integer
+        productId:
+          type: integer
+        productName:
+          type: string
+        productImage:
+          type: string
+        price:
+          type: number
+        quantity:
+          type: integer
+        variant:
+          type: ["string", "null"]
+
+    Cart:
+      type: object
+      required: [items, total, itemCount]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CartItem"
+        total:
+          type: number
+        itemCount:
+          type: integer
+
+    CartItemInput:
+      type: object
+      required: [productId, quantity]
+      properties:
+        productId:
+          type: integer
+        quantity:
+          type: integer
+        variant:
+          type: ["string", "null"]
+
+    CartItemUpdate:
+      type: object
+      required: [quantity]
+      properties:
+        quantity:
+          type: integer
+
+    # ─── Order schemas ─────────────────────────────────────
+    OrderItem:
+      type: object
+      required: [id, productId, productName, price, quantity]
+      properties:
+        id:
+          type: integer
+        productId:
+          type: integer
+        productName:
+          type: string
+        productImage:
+          type: ["string", "null"]
+        price:
+          type: number
+        quantity:
+          type: integer
+
+    Order:
+      type: object
+      required: [id, userId, items, total, status, paymentStatus, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        userName:
+          type: ["string", "null"]
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+        total:
+          type: number
+        status:
+          type: string
+        paymentStatus:
+          type: string
+        paymentMethod:
+          type: ["string", "null"]
+        shippingAddress:
+          type: ["string", "null"]
+        trackingNumber:
+          type: ["string", "null"]
+        estimatedDelivery:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        couponCode:
+          type: ["string", "null"]
+        discountAmount:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+
+    OrderInput:
+      type: object
+      required: [paymentMethod, shippingAddress]
+      properties:
+        paymentMethod:
+          type: string
+        shippingAddress:
+          type: string
+        couponCode:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+
+    OrderStatusUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+        paymentStatus:
+          type: string
+        trackingNumber:
+          type: ["string", "null"]
+        estimatedDelivery:
+          type: ["string", "null"]
+
+    # ─── Wishlist schemas ──────────────────────────────────
+    WishlistItem:
+      type: object
+      required: [id, userId, productId, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        productId:
+          type: integer
+        productName:
+          type: ["string", "null"]
+        productImage:
+          type: ["string", "null"]
+        productPrice:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+
+    WishlistInput:
+      type: object
+      required: [productId]
+      properties:
+        productId:
+          type: integer
+
+    # ─── Artisan schemas ───────────────────────────────────
+    Artisan:
+      type: object
+      required: [id, name, specialty, bio, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        specialty:
+          type: string
+        bio:
+          type: string
+        avatar:
+          type: ["string", "null"]
+        coverImage:
+          type: ["string", "null"]
+        location:
+          type: ["string", "null"]
+        yearsActive:
+          type: ["integer", "null"]
+        productCount:
+          type: ["integer", "null"]
+        rating:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+
+    ArtisanInput:
+      type: object
+      required: [name, specialty, bio]
+      properties:
+        name:
+          type: string
+        specialty:
+          type: string
+        bio:
+          type: string
+        avatar:
+          type: ["string", "null"]
+        coverImage:
+          type: ["string", "null"]
+        location:
+          type: ["string", "null"]
+        yearsActive:
+          type: ["integer", "null"]
+
+    # ─── Event schemas ─────────────────────────────────────
+    Event:
+      type: object
+      required: [id, title, description, date, location, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        date:
+          type: string
+        endDate:
+          type: ["string", "null"]
+        location:
+          type: string
+        image:
+          type: ["string", "null"]
+        category:
+          type: ["string", "null"]
+        capacity:
+          type: ["integer", "null"]
+        price:
+          type: ["number", "null"]
+        isFree:
+          type: boolean
+        createdAt:
+          type: string
+
+    EventInput:
+      type: object
+      required: [title, description, date, location]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        date:
+          type: string
+        endDate:
+          type: ["string", "null"]
+        location:
+          type: string
+        image:
+          type: ["string", "null"]
+        category:
+          type: ["string", "null"]
+        capacity:
+          type: ["integer", "null"]
+        price:
+          type: ["number", "null"]
+        isFree:
+          type: boolean
+
+    EventUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        date:
+          type: string
+        endDate:
+          type: ["string", "null"]
+        location:
+          type: string
+        image:
+          type: ["string", "null"]
+        category:
+          type: ["string", "null"]
+        capacity:
+          type: ["integer", "null"]
+        price:
+          type: ["number", "null"]
+        isFree:
+          type: boolean
+
+    # ─── Review schemas ────────────────────────────────────
+    Review:
+      type: object
+      required: [id, userId, rating, comment, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        userName:
+          type: ["string", "null"]
+        userAvatar:
+          type: ["string", "null"]
+        productId:
+          type: ["integer", "null"]
+        experienceId:
+          type: ["integer", "null"]
+        rating:
+          type: integer
+        comment:
+          type: string
+        createdAt:
+          type: string
+
+    ReviewInput:
+      type: object
+      required: [rating, comment]
+      properties:
+        productId:
+          type: ["integer", "null"]
+        experienceId:
+          type: ["integer", "null"]
+        rating:
+          type: integer
+        comment:
+          type: string
+
+    # ─── Notification schemas ──────────────────────────────
+    Notification:
+      type: object
+      required: [id, userId, type, title, message, read, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        type:
+          type: string
+        title:
+          type: string
+        message:
+          type: string
+        read:
+          type: boolean
+        link:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    NotificationReadInput:
+      type: object
+      properties:
+        read:
+          type: boolean
+
+    MarkAllReadInput:
+      type: object
+      properties:
+        userId:
+          type: ["integer", "null"]
+
+    # ─── Delivery schemas ──────────────────────────────────
+    Delivery:
+      type: object
+      required: [id, orderId, status, trackingNumber, createdAt]
+      properties:
+        id:
+          type: integer
+        orderId:
+          type: integer
+        status:
+          type: string
+        trackingNumber:
+          type: string
+        estimatedDelivery:
+          type: ["string", "null"]
+        currentLocation:
+          type: ["string", "null"]
+        timeline:
+          type: array
+          items:
+            $ref: "#/components/schemas/DeliveryEvent"
+        createdAt:
+          type: string
+
+    DeliveryEvent:
+      type: object
+      required: [status, timestamp, description]
+      properties:
+        status:
+          type: string
+        timestamp:
+          type: string
+        description:
+          type: string
+        location:
+          type: ["string", "null"]
+
+    DeliveryStatusInput:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+        currentLocation:
+          type: ["string", "null"]
+        description:
+          type: string
+
+    # ─── Admin schemas ─────────────────────────────────────
+    AdminStats:
+      type: object
+      required: [totalRevenue, totalOrders, totalBookings, totalUsers, totalProducts, totalExperiences, pendingOrders, pendingBookings, recentOrders, recentBookings]
+      properties:
+        totalRevenue:
+          type: number
+        totalOrders:
+          type: integer
+        totalBookings:
+          type: integer
+        totalUsers:
+          type: integer
+        totalProducts:
+          type: integer
+        totalExperiences:
+          type: integer
+        pendingOrders:
+          type: integer
+        pendingBookings:
+          type: integer
+        recentOrders:
+          type: array
+          items:
+            $ref: "#/components/schemas/Order"
+        recentBookings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Booking"
+
+    RevenueDataPoint:
+      type: object
+      required: [month, revenue, orders, bookings]
+      properties:
+        month:
+          type: string
+        revenue:
+          type: number
+        orders:
+          type: integer
+        bookings:
+          type: integer
+
+    ConservationStats:
+      type: object
+      required: [totalFundingRaised, totalBookings, totalOrders, familiesSupported, patrolsFinanced, habitatHectares, lastUpdated]
+      properties:
+        totalFundingRaised:
+          type: number
+          description: Total USD raised through orders and bookings
+        totalBookings:
+          type: integer
+          description: Total confirmed experience bookings
+        totalOrders:
+          type: integer
+          description: Total completed orders
+        familiesSupported:
+          type: integer
+          description: Estimated local families supported
+        patrolsFinanced:
+          type: integer
+          description: Anti-poaching patrol days funded
+        habitatHectares:
+          type: number
+          description: Hectares of habitat protected
+        lastUpdated:
+          type: string
+          description: ISO timestamp of last calculation
