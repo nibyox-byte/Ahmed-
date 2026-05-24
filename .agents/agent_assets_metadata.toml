@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "hi_4SjRbUt_5O-ouijxxC"
+uri = "file://gorilla-guardians-village.tar.gz"
+type = "unspecified"
+title = "Gorilla Guardians Village — Full Project Export"

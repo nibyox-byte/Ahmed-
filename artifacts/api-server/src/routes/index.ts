@@ -14,6 +14,7 @@ import notificationsRouter from "./notifications";
 import deliveriesRouter from "./deliveries";
 import adminRouter from "./admin";
 import statsRouter from "./stats";
+import uploadRouter from "./upload";
 
 const router: IRouter = Router();
 
@@ -32,5 +33,6 @@ router.use(notificationsRouter);
 router.use(deliveriesRouter);
 router.use(adminRouter);
 router.use(statsRouter);
+router.use(uploadRouter);
 
 export default router;

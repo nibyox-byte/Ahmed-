@@ -62,4 +62,37 @@ router.post("/artisans", async (req, res): Promise<void> => {
   res.status(201).json(await enrichArtisan(artisan));
 });
 
+router.patch("/artisans/:id", async (req, res): Promise<void> => {
+  const raw = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+  const id = parseInt(raw, 10);
+  if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
+
+  const updateData: Record<string, unknown> = {};
+  const fields = ["name", "specialty", "bio", "avatar", "coverImage", "location", "yearsActive"];
+  for (const f of fields) {
+    if (req.body[f] !== undefined) updateData[f] = req.body[f];
+  }
+
+  if (Object.keys(updateData).length === 0) {
+    res.status(400).json({ error: "No fields to update" });
+    return;
+  }
+
+  const [artisan] = await db.update(artisansTable).set(updateData as any).where(eq(artisansTable.id, id)).returning();
+  if (!artisan) { res.status(404).json({ error: "Artisan not found" }); return; }
+
+  res.json(await enrichArtisan(artisan));
+});
+
+router.delete("/artisans/:id", async (req, res): Promise<void> => {
+  const raw = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+  const id = parseInt(raw, 10);
+  if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
+
+  const [artisan] = await db.delete(artisansTable).where(eq(artisansTable.id, id)).returning();
+  if (!artisan) { res.status(404).json({ error: "Artisan not found" }); return; }
+
+  res.sendStatus(204);
+});
+
 export default router;
